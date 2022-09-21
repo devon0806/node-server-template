@@ -1,25 +1,40 @@
 'use strict';
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
+module.exports = (sequelize, DataTypes) => {
+    const User = sequelize.define(
+        'User',
+        {
+            id: {
+                allowNull: false,
+                primaryKey: true,
+                type: DataTypes.UUID,
+                defaultValue: DataTypes.UUIDV4,
+            },
+            age: {
+                type: DataTypes.INTEGER,
+            },
+            name: {
+                type: DataTypes.STRING,
+            },
+            createdAt: {
+                type: DataTypes.BIGINT,
+            },
+            updatedAt: {
+                type: DataTypes.BIGINT,
+            },
+        },
+        {
+            tableName: 'user',
+            timestamps: false,
+        },
+    );
 
-const userSchema = new Schema({
-    name: {
-        type: String,
-        required: true,
-    },
-    age: {
-        type: Number,
-    },
-    gender: {
-        type: String,
-        default: null,
-    },
-    created: {
-        type: Date,
-        default: Date.now,
-    },
-});
+    User.addHook('beforeSave', async model => {
+        if (model.isNewRecord) {
+            model.createdAt = new Date().getTime();
+        }
 
-const User = mongoose.model('User', userSchema);
+        model.updatedAt = new Date().getTime();
+    });
 
-module.exports = { User };
+    return User;
+};
