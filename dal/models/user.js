@@ -1,4 +1,5 @@
 'use strict';
+
 module.exports = (sequelize, DataTypes) => {
     const User = sequelize.define(
         'User',
@@ -36,5 +37,10 @@ module.exports = (sequelize, DataTypes) => {
         model.updatedAt = new Date().getTime();
     });
 
+    User.associate = models => {
+        User.hasMany(models.Posts, {
+            foreignKey: 'userId',
+        });
+    };
     return User;
 };
